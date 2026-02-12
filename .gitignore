@@ -36,3 +36,13 @@ Thumbs.db
 
 # Project specific
 *.pyc
+
+# Model files (large binaries)
+*.caffemodel
+*.pb
+*.pth
+*.h5
+*.onnx
+haarcascade_*.xml
+res10_*.caffemodel
+models/
