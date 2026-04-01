@@ -1,29 +1,29 @@
 # OpenCV Face Detection
 
-A real-time face detection application using OpenCV with support for multiple detection methods.
+A real-time face detection application using OpenCV's DNN module and a pre-trained SSD
+Caffe model.
 
 ## Features
 
-- **Multiple Detection Methods:**
-  - Haar Cascade Classifier (fast, classic method)
-  - DNN-based face detection (more accurate, modern method)
-- Real-time webcam face detection
-- Adjustable confidence threshold for DNN method
-- Visual bounding boxes around detected faces
-- FPS counter for performance monitoring
+- DNN-based face detection (SSD ResNet-10 Caffe model)
+- Real-time webcam feed with horizontal mirror flip
+- Configurable camera index and confidence threshold via CLI
+- Visual bounding boxes with per-face confidence labels
+- Live FPS counter and detected face count overlay
+- Graceful cleanup on quit, ESC, or Ctrl+C
 
 ## Requirements
 
-- Python 3.x
-- OpenCV (cv2)
+- Python 3.8+
+- OpenCV (`opencv-python`)
 - NumPy
 
 ## Installation
 
 1. Clone this repository:
 ```bash
-git clone https://github.com/yourusername/opencv-face-detection.git
-cd opencv-face-detection
+git clone https://github.com/yourusername/Face-Detection.git
+cd Face-Detection
 ```
 
 2. Create a virtual environment (recommended):
@@ -37,54 +37,69 @@ source env/bin/activate  # On Windows: env\Scripts\activate
 pip install opencv-python numpy
 ```
 
+The model files (`deploy.prototxt` and `res10_300x300_ssd_iter_140000.caffemodel`) are
+downloaded automatically on first run into the `models/` directory.
+
 ## Usage
 
-Run the face detection application:
 ```bash
+python main.py [--camera INDEX] [--confidence THRESHOLD] [--no-flip]
+```
+
+### Options
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--camera INDEX` | `0` | Camera device index |
+| `--confidence THRESHOLD` | `0.6` | Minimum detection confidence (0–1) |
+| `--no-flip` | off | Disable horizontal mirror flip |
+
+### Examples
+
+```bash
+# Default webcam, default confidence
 python main.py
+
+# Use a second camera with a stricter threshold
+python main.py --camera 1 --confidence 0.75
+
+# Disable the mirror flip
+python main.py --no-flip
 ```
 
 ### Controls
 
-- Press **'q'** to quit the application
-- The application will use your default webcam
-
-## Detection Methods
-
-### 1. Haar Cascade
-- Uses `haarcascade_frontalface_default.xml`
-- Fast and lightweight
-- Good for real-time applications
-
-### 2. DNN (Deep Neural Network)
-- Uses Caffe model (`res10_300x300_ssd_iter_140000.caffemodel`)
-- More accurate face detection
-- Better handling of various face orientations
-- Confidence threshold: 50%
+- Press **`q`** or **`ESC`** to quit
+- Press **`Ctrl+C`** in the terminal to quit
 
 ## Project Structure
 
 ```
-opencv-face-detection/
+Face-Detection/
 │
-├── main.py                                    # Main application
-├── haarcascade_frontalface_default.xml       # Haar Cascade model
-├── res10_300x300_ssd_iter_140000.caffemodel  # DNN Caffe model
+├── main.py          # Main application
 ├── models/
-│   ├── deploy.prototxt                       # DNN architecture
-│   └── res10_300x300_ssd_iter_140000.caffemodel
-└── README.md                                  # This file
+│   ├── deploy.prototxt                        # DNN architecture (auto-downloaded)
+│   └── res10_300x300_ssd_iter_140000.caffemodel  # DNN weights (auto-downloaded)
+└── README.md        # This file
 ```
 
 ## How It Works
 
-The application:
-1. Initializes the webcam
-2. Loads the DNN face detection model
-3. Processes each frame from the webcam
-4. Detects faces using the DNN method
-5. Draws bounding boxes around detected faces
-6. Displays the result in real-time
+1. On first run, the app downloads the pre-trained Caffe SSD model into `models/`.
+2. OpenCV opens the specified webcam and reads frames in a loop.
+3. Each frame is converted to a blob and passed through the DNN.
+4. Detections above the confidence threshold are drawn as green bounding boxes with
+   confidence percentages.
+5. FPS and face count are overlaid on the frame.
+6. Resources are released cleanly when the user exits.
+
+## Detection Model
+
+- **Architecture:** ResNet-10 SSD (Single Shot MultiBox Detector)
+- **Input size:** 300 × 300 pixels
+- **Mean subtraction:** (104.0, 177.0, 123.0)
+- **Default confidence threshold:** 60%
 
 ## License
 
@@ -92,5 +107,4 @@ This project is open source and available for educational purposes.
 
 ## Acknowledgments
 
-- OpenCV library for computer vision tools
-- Pre-trained Haar Cascade and DNN models from OpenCV
+- [OpenCV](https://opencv.org/) for the computer vision library and pre-trained model
